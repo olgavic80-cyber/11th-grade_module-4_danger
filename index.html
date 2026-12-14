@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Against all odds - Interactive Lesson</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f5ecd9;
+    min-height: 100vh;
+    padding: 20px;
+    font-size: 22px;
+    color: #3d2817;
+  }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: #faf3e0;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 15px 40px rgba(100,70,30,0.25);
+    border: 3px solid #d4b896;
+  }
+  h1 {
+    text-align: center;
+    color: #5d3a1a;
+    font-size: 44px;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  }
+  h2 {
+    text-align: center;
+    color: #7a5230;
+    font-size: 26px;
+    font-weight: normal;
+    margin-bottom: 30px;
+    font-style: italic;
+  }
+  
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+  }
+  .tile {
+    background: linear-gradient(135deg, #d4a574 0%, #b8864f 100%);
+    color: white;
+    padding: 45px 25px;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 10px 25px rgba(120,80,40,0.3);
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 3px solid #8b5a2b;
+  }
+  .tile:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(120,80,40,0.4);
+  }
+  .tile .num {
+    font-size: 72px;
+    margin-bottom: 15px;
+    opacity: 0.95;
+    text-shadow: 3px 3px 5px rgba(0,0,0,0.3);
+  }
+  .tile:nth-child(1) { background: linear-gradient(135deg, #c99a6b 0%, #a67845 100%); }
+  .tile:nth-child(2) { background: linear-gradient(135deg, #d4a574 0%, #b8864f 100%); }
+  .tile:nth-child(3) { background: linear-gradient(135deg, #b8864f 0%, #966a3a 100%); }
+  .tile:nth-child(4) { background: linear-gradient(135deg, #c99a6b 0%, #a67845 100%); }
+  .tile:nth-child(5) { background: linear-gradient(135deg, #d4a574 0%, #b8864f 100%); }
+  .tile:nth-child(6) { background: linear-gradient(135deg, #b8864f 0%, #966a3a 100%); }
+  .tile:nth-child(7) { background: linear-gradient(135deg, #c99a6b 0%, #a67845 100%); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .screen-title {
+    text-align: center;
+    color: #5d3a1a;
+    font-size: 38px;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: #e8d5b0;
+    border-radius: 12px;
+    border: 2px solid #b8864f;
+  }
+
+  .btn {
+    border: none;
+    padding: 16px 32px;
+    font-size: 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    color: white;
+    margin: 5px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
+  .btn-check { background: #27ae60; }
+  .btn-check:hover { background: #229954; }
+  .btn-next { background: #2980b9; }
+  .btn-next:hover { background: #2471a3; }
+  .btn-back { background: #95a5a6; }
+  .btn-back:hover { background: #7f8c8d; }
+  .btn-points { background: #e67e22; }
+  .btn-points:hover { background: #d35400; }
+  .btn-result { background: #8e44ad; }
+  .btn-result:hover { background: #7d3c98; }
+
+  .controls {
+    text-align: center;
+    margin-top: 30px;
+  }
+
+  /* === QUIZ (Task 1) === */
+  .quiz-question {
+    background: #fff8e7;
+    border-left: 6px solid #b8864f;
+    padding: 35px;
+    border-radius: 12px;
+    font-size: 28px;
+    line-height: 1.5;
+    margin: 20px 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .quiz-option {
+    background: white;
+    border: 3px solid #d4b896;
+    padding: 22px 28px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 26px;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+  .quiz-option:hover {
+    background: #fff3d6;
+    border-color: #b8864f;
+  }
+  .quiz-option.selected {
+    background: #b8864f;
+    color: white;
+    border-color: #8b5a2b;
+  }
+
+  /* === AR-GUIDE (Task 2) === */
+  .arguide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .arguide-table th {
+    background: #b8864f;
+    color: white;
+    padding: 20px;
+    font-size: 26px;
+    text-align: center;
+  }
+  .arguide-table td {
+    border: 2px solid #d4b896;
+    padding: 18px;
+    font-size: 22px;
+    vertical-align: middle;
+  }
+  .arguide-table td:nth-child(1),
+  .arguide-table td:nth-child(3) {
+    width: 15%;
+    text-align: center;
+  }
+  .arguide-table td:nth-child(2) {
+    width: 70%;
+    font-size: 24px;
+  }
+  .arguide-input {
+    width: 100%;
+    padding: 10px;
+    font-size: 22px;
+    border: 2px solid #d4b896;
+    border-radius: 8px;
+    text-align: center;
+    background: #fff8e7;
+  }
+  .reaction-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .reaction-btn {
+    font-size: 28px;
+    padding: 10px 20px;
+    border: 3px solid #d4b896;
+    background: white;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 60px;
+    font-weight: bold;
+  }
+  .reaction-btn:hover {
+    transform: scale(1.1);
+  }
+  .reaction-btn.plus.selected {
+    background: #27ae60;
+    color: white;
+    border-color: #229954;
+  }
+  .reaction-btn.minus.selected {
+    background: #e74c3c;
+    color: white;
+    border-color: #c0392b;
+  }
+  .arguide-table tr.correct { background: #d5f5e3 !important; }
+  .arguide-table tr.wrong { background: #fadbd8 !important; }
+
+  /* === TASK 3: Vocabulary Matching === */
+  .vocab-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 20px;
+  }
+  .vocab-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vocab-col-title {
+    background: #b8864f;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 24px;
+    text-align: center;
+    font-weight: bold;
+  }
+  .vocab-item {
+    background: white;
+    border: 3px solid #d4b896;
+    padding: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 22px;
+    text-align: center;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+  .vocab-item:hover { background: #fff3d6; }
+  .vocab-item.selected-left {
+    background: #f39c12;
+    color: white;
+    border-color: #d35400;
+  }
+  .vocab-item.matched-correct {
+    background: #d5f5e3 !important;
+    border-color: #27ae60 !important;
+  }
+  .vocab-item.matched-wrong {
+    background: #fadbd8 !important;
+    border-color: #e74c3c !important;
+  }
+
+  /* === TASK 4: Gap-filling === */
+  .gap-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 20px;
+    background: #fff8e7;
+    border-radius: 12px;
+    border: 2px solid #d4b896;
+  }
+  .gap-option {
+    background: white;
+    border: 3px solid #b8864f;
+    padding: 18px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 22px;
+    transition: all 0.2s;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .gap-option:hover { background: #fff3d6; }
+  .gap-option.selected {
+    background: #f39c12;
+    color: white;
+    border-color: #d35400;
+  }
+  .gap-option.used { opacity: 0.4; pointer-events: none; }
+  .gap-sentence {
+    background: white;
+    border-left: 6px solid #b8864f;
+    padding: 30px;
+    border-radius: 12px;
+    font-size: 26px;
+    line-height: 1.7;
+    margin: 20px 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .gap-slot {
+    display: inline-block;
+    min-width: 200px;
+    min-height: 50px;
+    padding: 8px 16px;
+    background: #fff3d6;
+    border: 3px dashed #b8864f;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #8b5a2b;
+    vertical-align: middle;
+    margin: 0 5px;
+    font-size: 22px;
+  }
+  .gap-slot.filled {
+    background: #f39c12;
+    color: white;
+    border-style: solid;
+    border-color: #d35400;
+  }
+  .gap-slot.correct {
+    background: #27ae60 !important;
+    border-color: #229954 !important;
+  }
+  .gap-slot.wrong {
+    background: #e74c3c !important;
+    border-color: #c0392b !important;
+  }
+
+  /* === TASK 5: Headings === */
+  .headings-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 20px 0;
+    padding: 20px;
+    background: #fff8e7;
+    border-radius: 12px;
+    border: 2px solid #d4b896;
+  }
+  .heading-chip {
+    background: white;
+    border: 3px solid #b8864f;
+    padding: 14px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: bold;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .heading-chip:hover { background: #fff3d6; }
+  .heading-chip.selected {
+    background: #f39c12;
+    color: white;
+    border-color: #d35400;
+  }
+  .heading-chip.used { opacity: 0.4; pointer-events: none; }
+  .heading-fragment {
+    background: white;
+    border-left: 6px solid #b8864f;
+    padding: 30px;
+    border-radius: 12px;
+    font-size: 26px;
+    line-height: 1.7;
+    margin: 20px 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .heading-slot {
+    display: block;
+    width: 100%;
+    min-height: 60px;
+    padding: 15px;
+    background: #fff3d6;
+    border: 3px dashed #b8864f;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #8b5a2b;
+    font-size: 24px;
+    text-align: center;
+    margin-top: 15px;
+  }
+  .heading-slot.filled {
+    background: #f39c12;
+    color: white;
+    border-style: solid;
+    border-color: #d35400;
+  }
+  .heading-slot.correct {
+    background: #27ae60 !important;
+    border-color: #229954 !important;
+  }
+  .heading-slot.wrong {
+    background: #e74c3c !important;
+    border-color: #c0392b !important;
+  }
+
+  /* === TASK 6: T/F/NS === */
+  .tfn-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin: 25px 0;
+    flex-wrap: wrap;
+  }
+  .tfn-btn {
+    padding: 20px 40px;
+    font-size: 26px;
+    border: 3px solid #b8864f;
+    background: white;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    color: #5d3a1a;
+  }
+  .tfn-btn:hover { background: #fff3d6; }
+  .tfn-btn.selected {
+    background: #b8864f;
+    color: white;
+    border-color: #8b5a2b;
+  }
+  .statement-box {
+    background: white;
+    border-left: 6px solid #b8864f;
+    padding: 35px;
+    border-radius: 12px;
+    font-size: 28px;
+    text-align: center;
+    margin: 20px 0;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.5;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .statement-box.correct {
+    background: #d5f5e3 !important;
+    border-color: #27ae60 !important;
+  }
+  .statement-box.wrong {
+    background: #fadbd8 !important;
+    border-color: #e74c3c !important;
+  }
+
+  /* === TASK 7: Injuries === */
+  .injury-sentence {
+    background: white;
+    border-left: 6px solid #b8864f;
+    padding: 35px;
+    border-radius: 12px;
+    font-size: 28px;
+    line-height: 1.8;
+    margin: 20px 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .injury-word {
+    display: inline-block;
+    padding: 8px 14px;
+    margin: 3px;
+    background: #fff3d6;
+    border: 3px solid #d4b896;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    color: #5d3a1a;
+  }
+  .injury-word:hover { background: #ffe8b8; }
+  .injury-word.selected {
+    background: #f39c12;
+    color: white;
+    border-color: #d35400;
+  }
+  .injury-word.correct {
+    background: #27ae60 !important;
+    color: white !important;
+    border-color: #229954 !important;
+  }
+  .injury-word.wrong {
+    background: #e74c3c !important;
+    color: white !important;
+    border-color: #c0392b !important;
+  }
+
+  .progress-info {
+    text-align: center;
+    font-size: 22px;
+    color: #7a5230;
+    margin: 15px 0;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="menu" class="screen active">
+    <h1>Against all odds</h1>
+    <h2>Module 4 · Danger! · pp. 64-65</h2>
+    <div class="menu">
+      <div class="tile" onclick="showScreen('task1')">
+        <div class="num">1</div>
+        <div>Is it worth taking a risk?</div>
+      </div>
+      <div class="tile" onclick="showScreen('task2')">
+        <div class="num">2</div>
+        <div>AR-Guide</div>
+      </div>
+      <div class="tile" onclick="showScreen('task3')">
+        <div class="num">3</div>
+        <div>Vocabulary Matching</div>
+      </div>
+      <div class="tile" onclick="showScreen('task4')">
+        <div class="num">4</div>
+        <div>Gap-filling</div>
+      </div>
+      <div class="tile" onclick="showScreen('task5')">
+        <div class="num">5</div>
+        <div>Headings</div>
+      </div>
+      <div class="tile" onclick="showScreen('task6')">
+        <div class="num">6</div>
+        <div>True / False / Not Stated</div>
+      </div>
+      <div class="tile" onclick="showScreen('task7')">
+        <div class="num">7</div>
+        <div>Injuries</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="task1" class="screen">
+    <div class="screen-title">Is it worth taking a risk?</div>
+    <div class="progress-info" id="quiz-progress">Question 1 of 5</div>
+    <div class="quiz-question" id="quiz-question"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="controls">
+      <button class="btn btn-next" onclick="nextQuiz()">NEXT →</button>
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+  <div id="task2" class="screen">
+    <div class="screen-title">AR-Guide</div>
+    <p style="text-align:center; font-size:22px; color:#7a5230; margin-bottom:15px;">
+      Fill in your anticipation, then mark your reaction (+ correct / - incorrect) after reading the text.
+    </p>
+    <table class="arguide-table" id="arguide-table">
+      <thead>
+        <tr>
+          <th>Anticipation</th>
+          <th>Statement</th>
+          <th>Reaction</th>
+        </tr>
+      </thead>
+      <tbody id="arguide-body"></tbody>
+    </table>
+    <div class="controls">
+      <button class="btn btn-check" onclick="checkArguide()">CHECK</button>
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+  <div id="task3" class="screen">
+    <div class="screen-title">Vocabulary Matching</div>
+    <p style="text-align:center; font-size:22px; color:#7a5230; margin-bottom:15px;">
+      Click a phrase on the left, then click its definition on the right.
+    </p>
+    <div class="vocab-container">
+      <div class="vocab-col">
+        <div class="vocab-col-title">Phrases</div>
+        <div id="vocab-left"></div>
+      </div>
+      <div class="vocab-col">
+        <div class="vocab-col-title">Definitions</div>
+        <div id="vocab-right"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+  <div id="task4" class="screen">
+    <div class="screen-title">Gap-filling (Ex. 3)</div>
+    <div class="progress-info" id="gap-progress">Sentence 1 of 7</div>
+    <p style="text-align:center; font-size:22px; color:#7a5230; margin-bottom:10px;">
+      Click a sentence below, then click the gap in the text to fill it in.
+    </p>
+    <div class="gap-options" id="gap-options"></div>
+    <div class="gap-sentence" id="gap-sentence"></div>
+    <div class="controls">
+      <button class="btn btn-check" onclick="checkGap()">CHECK</button>
+      <button class="btn btn-next" onclick="nextGap()">NEXT →</button>
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+  <div id="task5" class="screen">
+    <div class="screen-title">Headings</div>
+    <div class="progress-info" id="head-progress">Fragment 1 of 10</div>
+    <div class="headings-pool" id="headings-pool"></div>
+    <div class="heading-fragment" id="heading-fragment"></div>
+    <div class="heading-slot" id="heading-slot" onclick="placeHeading()">▼ Click a heading above, then click here ▼</div>
+    <div class="controls">
+      <button class="btn btn-check" onclick="checkHeading()">CHECK</button>
+      <button class="btn btn-next" onclick="nextHeading()">NEXT →</button>
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+  <div id="task6" class="screen">
+    <div class="screen-title">True / False / Not Stated</div>
+    <div class="progress-info" id="tfn-progress">Statement 1 of 5</div>
+    <div class="tfn-buttons">
+      <button class="tfn-btn" onclick="selectTfn('TRUE')">TRUE</button>
+      <button class="tfn-btn" onclick="selectTfn('FALSE')">FALSE</button>
+      <button class="tfn-btn" onclick="selectTfn('NOT STATED')">NOT STATED</button>
+    </div>
+    <div class="statement-box" id="tfn-statement"></div>
+    <div class="controls">
+      <button class="btn btn-check" onclick="checkTfn()">CHECK</button>
+      <button class="btn btn-next" onclick="nextTfn()">NEXT →</button>
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+  <div id="task7" class="screen">
+    <div class="screen-title">Injuries — Odd One Out</div>
+    <div class="progress-info" id="inj-progress">Sentence 1 of 10</div>
+    <p style="text-align:center; font-size:22px; color:#7a5230; margin-bottom:10px;">
+      Click the word that does NOT fit in the group.
+    </p>
+    <div class="injury-sentence" id="injury-sentence"></div>
+    <div class="controls">
+      <button class="btn btn-check" onclick="checkInjury()">CHECK</button>
+      <button class="btn btn-next" onclick="nextInjury()">NEXT →</button>
+      <button class="btn btn-back" onclick="showScreen('menu')">BACK</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'task1') initQuiz();
+  if (id === 'task2') initArguide();
+  if (id === 'task3') initVocab();
+  if (id === 'task4') initGap();
+  if (id === 'task5') initHeading();
+  if (id === 'task6') initTfn();
+  if (id === 'task7') initInjury();
+}
+
+/* ============ TASK 1: QUIZ ============ */
+const quizData = [
+  { q: "You have a chance to invest all your savings in a new business, but there is a 50% chance of losing everything. What do you do?",
+    opts: ["A) I never take such risks — I keep my money safe.", "B) I invest only a small part of my savings.", "C) I go for it — big risks bring big rewards!"] },
+  { q: "Your friends are going bungee jumping this weekend. You've never done it before. What do you do?",
+    opts: ["A) I stay behind — it's too dangerous for me.", "B) I watch them jump and maybe try it next time.", "C) I jump with them — life is too short to be scared!"] },
+  { q: "You are offered a well-paid job in another country, but you don't know the language and have no friends there. What do you do?",
+    opts: ["A) I refuse — it's too risky to leave everything I know.", "B) I think carefully, research the options, and then decide.", "C) I accept immediately — new challenges make us stronger!"] },
+  { q: "You see someone being treated unfairly in public. Nobody else is stepping in. What do you do?",
+    opts: ["A) I walk away — it's not my problem and I don't want trouble.", "B) I call for help or find someone in authority to intervene.", "C) I step in immediately — someone has to stand up for what's right!"] },
+  { q: "You have an idea for a school project that is unusual and might not be approved by the teacher. What do you do?",
+    opts: ["A) I choose a safe, traditional topic — why risk a bad mark?", "B) I talk to the teacher first and adjust my idea if needed.", "C) I go ahead with my idea — being original is what matters!"] }
+];
+let quizIdx = 0;
+let quizAnswers = {};
+
+function initQuiz() {
+  quizIdx = 0;
+  quizAnswers = {};
+  renderQuiz();
+}
+function renderQuiz() {
+  document.getElementById('quiz-progress').textContent = `Question ${quizIdx+1} of ${quizData.length}`;
+  document.getElementById('quiz-question').textContent = quizData[quizIdx].q;
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  quizData[quizIdx].opts.forEach((opt, i) => {
+    const d = document.createElement('div');
+    d.className = 'quiz-option' + (quizAnswers[quizIdx] === i ? ' selected' : '');
+    d.textContent = opt;
+    d.onclick = () => { quizAnswers[quizIdx] = i; renderQuiz(); };
+    opts.appendChild(d);
+  });
+}
+function nextQuiz() {
+  if (quizIdx < quizData.length - 1) { quizIdx++; renderQuiz(); }
+  else { showScreen('menu'); }
+}
+
+/* ============ TASK 2: AR-GUIDE ============ */
+const arguideData = [
+  { stmt: "Joe and Simon climbed Siula Grande in the summer of 1985.", answer: "+" },
+  { stmt: "Joe broke his leg while they were ascending the mountain.", answer: "-" },
+  { stmt: "Simon and Joe had plenty of food and water for their descent.", answer: "-" },
+  { stmt: "Joe managed to climb back up the rope after falling into the crevasse.", answer: "-" },
+  { stmt: "Joe later wrote a book about his experience called 'Touching the Void'.", answer: "+" },
+  { stmt: "Simon and Joe were able to communicate with each other while on the rope.", answer: "-" }
+];
+let arguideUser = {};
+
+function initArguide() {
+  arguideUser = {};
+  const tbody = document.getElementById('arguide-body');
+  tbody.innerHTML = '';
+  arguideData.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    tr.id = 'arguide-row-' + i;
+    tr.innerHTML = `
+      <td><input type="text" class="arguide-input" placeholder="..." id="arg-ant-${i}"></td>
+      <td>${i+1}. ${item.stmt}</td>
+      <td>
+        <div class="reaction-btns">
+          <button class="reaction-btn plus" onclick="setReaction(${i}, '+')">+</button>
+          <button class="reaction-btn minus" onclick="setReaction(${i}, '-')">−</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function setReaction(i, val) {
+  arguideUser[i] = val;
+  const row = document.getElementById('arguide-row-' + i);
+  const plusBtn = row.querySelector('.plus');
+  const minusBtn = row.querySelector('.minus');
+  plusBtn.classList.toggle('selected', val === '+');
+  minusBtn.classList.toggle('selected', val === '-');
+}
+function checkArguide() {
+  arguideData.forEach((item, i) => {
+    const tr = document.getElementById('arguide-row-' + i);
+    const userAns = arguideUser[i];
+    tr.classList.remove('correct', 'wrong');
+    if (userAns === item.answer) tr.classList.add('correct');
+    else if (userAns) tr.classList.add('wrong');
+  });
+}
+
+/* ============ TASK 3: VOCABULARY MATCHING ============ */
+const vocabData = [
+  { phrase: "life or death decision", def: "a choice where someone might die or survive" },
+  { phrase: "faced with an agonising decision", def: "having to make a very painful / difficult choice" },
+  { phrase: "send friend to certain death", def: "make it almost guaranteed that a friend will die" },
+  { phrase: "incredible tale of survival", def: "an amazing story of staying alive" },
+  { phrase: "against all odds", def: "despite very low chances of success" },
+  { phrase: "reached the summit", def: "got to the top of the mountain" },
+  { phrase: "frostbitten fingers", def: "fingers damaged by extreme cold" },
+  { phrase: "lowered his friend over a crevasse", def: "put his friend over the edge of a deep crack in ice / rock" },
+  { phrase: "hold weight", def: "support the weight of his friend" },
+  { phrase: "cut the rope", def: "used a knife to sever the rope connecting them" },
+  { phrase: "determined not to die", def: "decided that he would not die" }
+];
+let vocabLeftSel = null;
+let vocabMatches = {};
+
+function initVocab() {
+  vocabLeftSel = null;
+  vocabMatches = {};
+  const left = document.getElementById('vocab-left');
+  const right = document.getElementById('vocab-right');
+  left.innerHTML = '';
+  right.innerHTML = '';
+  const shuffledDefs = [...vocabData].sort(() => Math.random() - 0.5);
+  vocabData.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'vocab-item';
+    d.textContent = p.phrase;
+    d.dataset.idx = i;
+    d.onclick = () => selectVocabLeft(i);
+    left.appendChild(d);
+  });
+  shuffledDefs.forEach((p) => {
+    const origIdx = vocabData.findIndex(x => x.def === p.def);
+    const d = document.createElement('div');
+    d.className = 'vocab-item';
+    d.textContent = p.def;
+    d.dataset.idx = origIdx;
+    d.onclick = () => selectVocabRight(origIdx);
+    right.appendChild(d);
+  });
+}
+function selectVocabLeft(i) {
+  vocabLeftSel = i;
+  document.querySelectorAll('#vocab-left .vocab-item').forEach(el => {
+    if (!el.classList.contains('matched-correct') && !el.classList.contains('matched-wrong'))
+      el.classList.toggle('selected-left', parseInt(el.dataset.idx) === i);
+  });
+}
+function selectVocabRight(rIdx) {
+  if (vocabLeftSel === null) return;
+  Object.keys(vocabMatches).forEach(k => {
+    if (vocabMatches[k] === rIdx) delete vocabMatches[k];
+  });
+  vocabMatches[vocabLeftSel] = rIdx;
+  vocabLeftSel = null;
+  document.querySelectorAll('#vocab-left .vocab-item').forEach(el => el.classList.remove('selected-left'));
+  document.querySelectorAll('#vocab-left .vocab-item, #vocab-right .vocab-item').forEach(el => {
+    el.classList.remove('matched-correct', 'matched-wrong');
+  });
+  Object.keys(vocabMatches).forEach(lIdx => {
+    const rI = vocabMatches[lIdx];
+    const l = document.querySelector(`#vocab-left .vocab-item[data-idx="${lIdx}"]`);
+    const r = document.querySelector(`#vocab-right .vocab-item[data-idx="${rI}"]`);
+    if (parseInt(lIdx) === rI) {
+      l.classList.add('matched-correct');
+      r.classList.add('matched-correct');
+    } else {
+      l.classList.add('matched-wrong');
+      r.classList.add('matched-wrong');
+    }
+  });
+}
+
+/* ============ TASK 4: GAP-FILLING ============ */
+const gapOptions = [
+  { letter: "A", text: "But it was on this supposedly simpler route that disaster struck." },
+  { letter: "B", text: "Then, believing his friend would never have survived the fall, he continued down the mountain alone." },
+  { letter: "C", text: "Neither could he grab hold of the cliff, because he was too far away from the rocks." },
+  { letter: "D", text: "With no food or water left and a real threat of hypothermia, they simply had to get off the mountain quickly." },
+  { letter: "E", text: "This is exactly what happened to Simon Yates." },
+  { letter: "F", text: "Simon's amazing courage and determination stopped him from giving up." },
+  { letter: "G", text: "In an unbelievable display of willpower, Joe managed to crawl seven miles down the mountain to safety." },
+  { letter: "H", text: "The mountain had never been conquered before." }
+];
+const gapSentences = [
+  { before: 'Imagine having to make a life or death decision, but one that affected not only your own life, but someone else\'s as well!', 
+    after: ' When he was just twenty-one years old, Simon found himself faced with an agonising decision...', 
+    correct: "E" },
+  { before: 'In the summer of 1985, British mountaineers Joe Simpson and Simon Yates set out to climb Siula Grande, a 21,000-foot peak in the Peruvian Andes.', 
+    after: ' So for two adventurous and bold young men, it represented an irresistible challenge.', 
+    correct: "H" },
+  { before: 'Joe and Simon chose the most difficult way up the mountain for their ascent. Nevertheless, they reached the summit without any problems. For their descent, however, they decided to take an easier path.', 
+    after: ' Joe broke his leg in three different places.', 
+    correct: "A" },
+  { before: 'In severe pain, he was completely crippled, unable to go on. Both climbers knew what this meant.', 
+    after: ' So, against all odds, Simon decided to try to get his injured friend down to safety using a rope.', 
+    correct: "D" },
+  { before: 'Without knowing it, in the pitch black of the night, Simon had lowered his friend over the edge of a deep crevasse. Joe\'s fingers were so frostbitten that he was unable to climb back up the rope.', 
+    after: ' Both climbers were too far away from each other to communicate.', 
+    correct: "C" },
+  { before: 'Simon knew he could not hold onto the rope forever without being pulled to his death himself. So, shaking with cold, he made the painful decision to save his own life. He took a knife and cut the rope that tied him to his friend.', 
+    after: ' But miraculously, Joe was not killed by his fall!', 
+    correct: "B" },
+  { before: 'He was badly injured, close to death in fact, and he had no food or water ... but he was alive! And he was determined not to die alone!', 
+    after: ' It took him four days. Joe\'s great courage and extraordinary determination saved him.', 
+    correct: "G" }
+];
+let gapIdx = 0;
+let gapSelected = null;
+let gapFilled = {};
+
+function initGap() {
+  gapIdx = 0;
+  gapSelected = null;
+  gapFilled = {};
+  renderGap();
+}
+function renderGap() {
+  document.getElementById('gap-progress').textContent = `Sentence ${gapIdx+1} of ${gapSentences.length}`;
+  const opts = document.getElementById('gap-options');
+  opts.innerHTML = '';
+  gapOptions.forEach((opt) => {
+    const d = document.createElement('div');
+    const isUsed = Object.values(gapFilled).some(f => f.letter === opt.letter);
+    d.className = 'gap-option' + (gapSelected === opt.letter ? ' selected' : '') + (isUsed ? ' used' : '');
+    d.textContent = `${opt.letter}) ${opt.text}`;
+    d.onclick = () => { gapSelected = opt.letter; renderGap(); };
+    opts.appendChild(d);
+  });
+  const sentence = gapSentences[gapIdx];
+  const slotHtml = `<span class="gap-slot" data-idx="${gapIdx}" onclick="fillGap(${gapIdx})">__click to fill__</span>`;
+  document.getElementById('gap-sentence').innerHTML = sentence.before + ' ' + slotHtml + sentence.after;
+  // restore filled slot for this sentence
+  Object.keys(gapFilled).forEach(key => {
+    const f = gapFilled[key];
+    if (parseInt(f.sentenceIdx) === gapIdx) {
+      const slot = document.querySelector(`.gap-slot[data-idx="${gapIdx}"]`);
+      if (slot) {
+        slot.textContent = `${f.letter}) ${f.text}`;
+        slot.classList.add('filled');
+      }
+    }
+  });
+}
+function fillGap(sentenceIdx) {
+  if (gapSelected === null) return;
+  // remove previous use of this letter
+  Object.keys(gapFilled).forEach(key => {
+    if (gapFilled[key].letter === gapSelected) delete gapFilled[key];
+  });
+  // remove any letter currently in this sentence's slot
+  Object.keys(gapFilled).forEach(key => {
+    if (parseInt(gapFilled[key].sentenceIdx) === sentenceIdx) delete gapFilled[key];
+  });
+  const optObj = gapOptions.find(o => o.letter === gapSelected);
+  gapFilled[sentenceIdx + '-' + gapSelected] = {
+    letter: gapSelected,
+    text: optObj.text,
+    sentenceIdx: sentenceIdx
+  };
+  const slot = document.querySelector(`.gap-slot[data-idx="${sentenceIdx}"]`);
+  slot.textContent = `${gapSelected}) ${optObj.text}`;
+  slot.classList.add('filled');
+  slot.classList.remove('correct', 'wrong');
+  gapSelected = null;
+  renderGap();
+}
+function checkGap() {
+  const slot = document.querySelector(`.gap-slot[data-idx="${gapIdx}"]`);
+  slot.classList.remove('correct', 'wrong');
+  let placedLetter = null;
+  Object.keys(gapFilled).forEach(key => {
+    if (parseInt(gapFilled[key].sentenceIdx) === gapIdx) {
+      placedLetter = gapFilled[key].letter;
+    }
+  });
+  if (placedLetter === gapSentences[gapIdx].correct) slot.classList.add('correct');
+  else if (placedLetter) slot.classList.add('wrong');
+}
+function nextGap() {
+  if (gapIdx < gapSentences.length - 1) { gapIdx++; gapSelected = null; renderGap(); }
+}
+
+/* ============ TASK 5: HEADINGS ============ */
+const headingList = [
+  "A shocking introduction",
+  "A terrible dilemma",
+  "A bold challenge",
+  "A tragic accident",
+  "A desperate situation",
+  "A risky rescue plan",
+  "A deadly mistake",
+  "A frozen trap",
+  "A losing battle",
+  "A life-saving decision"
+];
+const headingFragments = [
+  '"Imagine having to make a life or death decision, but one that affected not only your own life, but someone else\'s as well!"',
+  '"When he was just twenty-one years old, Simon found himself faced with an agonising decision: save his own life but in doing so send his friend, Joe Simpson, to almost certain death or try to save his friend, but almost certainly die in the attempt to do so."',
+  '"In the summer of 1985, British mountaineers Joe Simpson and Simon Yates set out to climb Siula Grande, a 21,000-foot peak in the Peruvian Andes. So for two adventurous and bold young men, it represented an irresistible challenge."',
+  '"Joe and Simon chose the most difficult way up the mountain for their ascent. Nevertheless, they reached the summit without any problems. For their descent, however, they decided to take an easier path. But it was on this supposedly simpler route that disaster struck. Joe broke his leg in three different places."',
+  '"In severe pain, he was completely crippled, unable to go on. Both climbers knew what this meant. With no food or water left and a real threat of hypothermia, they simply had to get off the mountain quickly."',
+  '"So, against all odds, Simon decided to try to get his injured friend down to safety using a rope. He began lowering his friend down the mountain one hundred incredibly painful metres at a time."',
+  '"At first, things went well. But then, after one particular drop, Simon got no sound or signal back from Joe. Without knowing it, in the pitch black of the night, Simon had lowered his friend over the edge of a deep crevasse."',
+  '"Joe\'s fingers were so frostbitten that he was unable to climb back up the rope. Neither could he grab hold of the cliff, because he was too far away from the rocks."',
+  '"Both Simon held on to the rope for over an hour, trying to hold Joe\'s weight on the other end. But his strength grew weaker and weaker, and he felt himself being slowly pulled down towards the edge of the crevasse."',
+  '"Simon knew he could not hold onto the rope forever without being pulled to his death himself. So, shaking with cold, he made the painful decision — later strongly criticised by some other mountaineers — to save his own life. He took a knife and cut the rope that tied him to his friend."'
+];
+const headingAnswers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+let headIdx = 0;
+let headSelected = null;
+let headPlaced = {};
+
+function initHeading() {
+  headIdx = 0;
+  headSelected = null;
+  headPlaced = {};
+  renderHeading();
+}
+function renderHeading() {
+  document.getElementById('head-progress').textContent = `Fragment ${headIdx+1} of ${headingFragments.length}`;
+  const pool = document.getElementById('headings-pool');
+  pool.innerHTML = '';
+  headingList.forEach((h, i) => {
+    const d = document.createElement('div');
+    d.className = 'heading-chip' + (headSelected === i ? ' selected' : '') + (headPlaced[i] !== undefined ? ' used' : '');
+    d.textContent = h;
+    d.onclick = () => { headSelected = i; renderHeading(); };
+    pool.appendChild(d);
+  });
+  document.getElementById('heading-fragment').innerHTML = headingFragments[headIdx];
+  const slot = document.getElementById('heading-slot');
+  if (headPlaced[headIdx] !== undefined) {
+    slot.textContent = headingList[headPlaced[headIdx]];
+    slot.classList.add('filled');
+    slot.classList.remove('correct', 'wrong');
+  } else {
+    slot.textContent = '▼ Click a heading above, then click here ▼';
+    slot.classList.remove('filled', 'correct', 'wrong');
+  }
+}
+function placeHeading() {
+  if (headSelected === null) return;
+  Object.keys(headPlaced).forEach(k => {
+    if (headPlaced[k] === headSelected) delete headPlaced[k];
+  });
+  if (headPlaced[headIdx] !== undefined) delete headPlaced[headIdx];
+  headPlaced[headIdx] = headSelected;
+  headSelected = null;
+  renderHeading();
+}
+function checkHeading() {
+  const slot = document.getElementById('heading-slot');
+  slot.classList.remove('correct', 'wrong');
+  const placed = headPlaced[headIdx];
+  if (placed !== undefined) {
+    if (placed === headingAnswers[headIdx]) slot.classList.add('correct');
+    else slot.classList.add('wrong');
+  }
+}
+function nextHeading() {
+  if (headIdx < headingFragments.length - 1) { headIdx++; headSelected = null; renderHeading(); }
+}
+
+/* ============ TASK 6: T/F/NS ============ */
+const tfnData = [
+  { stmt: "Simon Yates was twenty-one years old when he had to make the decision.", answer: "TRUE" },
+  { stmt: "Joe Simpson broke his leg in two places.", answer: "FALSE" },
+  { stmt: "The police rescued Joe Simpson from the crevasse.", answer: "NOT STATED" },
+  { stmt: "Simon Yates's decision was strongly criticised by some other mountaineers.", answer: "TRUE" },
+  { stmt: "A film based on Joe Simpson's book 'Touching the Void' has been made.", answer: "TRUE" }
+];
+let tfnIdx = 0;
+let tfnSelected = null;
+
+function initTfn() {
+  tfnIdx = 0;
+  tfnSelected = null;
+  renderTfn();
+}
+function renderTfn() {
+  document.getElementById('tfn-progress').textContent = `Statement ${tfnIdx+1} of ${tfnData.length}`;
+  document.getElementById('tfn-statement').textContent = tfnData[tfnIdx].stmt;
+  document.getElementById('tfn-statement').classList.remove('correct', 'wrong');
+  document.querySelectorAll('.tfn-btn').forEach(b => b.classList.remove('selected'));
+  tfnSelected = null;
+}
+function selectTfn(val) {
+  tfnSelected = val;
+  document.querySelectorAll('.tfn-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === val);
+  });
+}
+function checkTfn() {
+  if (tfnSelected === null) return;
+  const box = document.getElementById('tfn-statement');
+  box.classList.remove('correct', 'wrong');
+  if (tfnSelected === tfnData[tfnIdx].answer) box.classList.add('correct');
+  else box.classList.add('wrong');
+}
+function nextTfn() {
+  if (tfnIdx < tfnData.length - 1) { tfnIdx++; renderTfn(); }
+}
+
+/* ============ TASK 7: INJURIES ============ */
+const injuryData = [
+  { words: ["She cut her", "finger", "bone", "big toe", "leg", "and now it's bleeding."], odd: 2 },
+  { words: ["She tripped over the hosepipe yesterday and badly bruised her", "knee", "arm", "shin", "muscle", "."], odd: 7 },
+  { words: ["Tom broke his", "toe", "arm", "leg", "lip", "yesterday."], odd: 7 },
+  { words: ["My grandma recently fell down the stairs and fractured her", "collarbone", "throat", "skull", "hip", "."], odd: 5 },
+  { words: ["Oh no, I think I've sprained my", "waist", "ankle", "wrist", "back", "!"], odd: 4 },
+  { words: ["I've got a stiff", "neck", "shoulder", "leg", "heel", "."], odd: 6 },
+  { words: ["I think I've done something to my", "thumb", "knee", "hair", "back", "."], odd: 6 },
+  { words: ["Amy scratched her", "arm", "face", "brain", "leg", "really badly while she was cutting the roses."], odd: 6 },
+  { words: ["I've got a swollen", "lip", "head", "ankle", "foot", "."], odd: 5 },
+  { words: ["He hurt his", "nail", "head", "neck", "back", "in the car accident."], odd: 4 }
+];
+let injIdx = 0;
+let injSelected = null;
+
+function initInjury() {
+  injIdx = 0;
+  injSelected = null;
+  renderInjury();
+}
+function renderInjury() {
+  document.getElementById('inj-progress').textContent = `Sentence ${injIdx+1} of ${injuryData.length}`;
+  const box = document.getElementById('injury-sentence');
+  box.innerHTML = '';
+  injuryData[injIdx].words.forEach((w, i) => {
+    const s = document.createElement('span');
+    s.className = 'injury-word';
+    s.textContent = w;
+    s.dataset.idx = i;
+    s.onclick = () => {
+      injSelected = i;
+      document.querySelectorAll('.injury-word').forEach(el => el.classList.remove('selected'));
+      s.classList.add('selected');
+    };
+    box.appendChild(s);
+  });
+}
+function checkInjury() {
+  if (injSelected === null) return;
+  document.querySelectorAll('.injury-word').forEach(el => {
+    const i = parseInt(el.dataset.idx);
+    el.classList.remove('correct', 'wrong', 'selected');
+    if (i === injuryData[injIdx].odd) el.classList.add('correct');
+    else if (i === injSelected) el.classList.add('wrong');
+  });
+}
+function nextInjury() {
+  if (injIdx < injuryData.length - 1) { injIdx++; injSelected = null; renderInjury(); }
+}
+
+// Initialize first screen
+initQuiz();
+</script>
+</body>
+</html>
